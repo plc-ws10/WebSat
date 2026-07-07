@@ -37,10 +37,11 @@
 
   body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 15px; line-height: 1.5; transition: background .2s, color .2s; }
 
-  header { background: var(--surface); border-bottom: 0.5px solid var(--border); padding: 0 1.25rem; display: flex; align-items: center; gap: 1rem; height: 68px; position: sticky; top: 0; z-index: 100; }
-  header .logo { font-size: 15px; font-weight: 600; color: var(--accent); letter-spacing: -.01em; flex: 1; }
+  header { background: var(--surface); border-bottom: 0.5px solid var(--border); padding: .5rem 1.25rem; display: flex; align-items: center; gap: .625rem; min-height: 68px; flex-wrap: wrap; position: sticky; top: 0; z-index: 100; }
+  header .logo { font-size: 15px; font-weight: 600; color: var(--accent); letter-spacing: -.01em; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   header .logo span { color: var(--text2); font-weight: 400; }
-  header .version { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-bg); color: var(--accent-text); font-weight: 500; }
+  header .version { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-bg); color: var(--accent-text); font-weight: 500; flex-shrink: 0; }
+  header .header-actions { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; margin-left: auto; }
 
   .theme-btn { width: 36px; height: 36px; border-radius: var(--radius); border: 0.5px solid var(--border-med); background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: background .15s, border-color .15s; flex-shrink: 0; }
   .theme-btn:hover { background: var(--accent-bg); border-color: var(--accent); }
@@ -125,6 +126,25 @@
   .collapse-body { display: none; padding: 1.25rem; }
   .collapse-body.open { display: block; }
 
+  /* Command format reference block */
+  .fmt-box { margin-top: .875rem; padding: .75rem 1rem; background: var(--surface2); border: 0.5px dashed var(--border-med); border-radius: var(--radius); }
+  .fmt-syntax { font-family: var(--mono); font-size: 13px; color: var(--accent); word-break: break-all; margin-bottom: .625rem; }
+  .fmt-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .fmt-table td { padding: 3px 0; vertical-align: top; }
+  .fmt-table td:first-child { font-family: var(--mono); color: var(--text2); font-weight: 600; padding-right: 10px; white-space: nowrap; width: 1%; }
+  .fmt-table td:last-child { color: var(--text3); line-height: 1.5; }
+  .fmt-toggle { font-size: 11px; color: var(--text3); cursor: pointer; display: flex; align-items: center; gap: 4px; user-select: none; }
+  .fmt-toggle:hover { color: var(--accent); }
+  .fmt-toggle svg { transition: transform .15s; }
+  .fmt-toggle.open svg { transform: rotate(90deg); }
+  .fmt-detail { display: none; margin-top: .625rem; }
+  .fmt-detail.open { display: block; }
+
+  .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media (max-width: 640px) {
+    .ref-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+  }
+
   footer { text-align: center; font-size: 12px; color: var(--text3); padding: 2rem 1.5rem; border-top: 0.5px solid var(--border); margin-top: 1rem; }
   footer a { color: var(--accent); text-decoration: none; }
   footer a:hover { text-decoration: underline; }
@@ -134,15 +154,31 @@
     .alarm-grid { grid-template-columns: 1fr; }
     .ip-entry   { grid-template-columns: 1fr; }
     .ai-grid    { grid-template-columns: repeat(5, 1fr); }
-    header, .container, .card-body { padding-left: 1rem; padding-right: 1rem; }
+    .container, .card-body { padding-left: 1rem; padding-right: 1rem; }
     .all-ai-line { grid-template-columns: 50px 1fr; }
+    #di-rows > div { grid-template-columns: 44px 1fr !important; }
+    #di-rows > div > div:last-child { grid-column: 1/-1; }
+
+    /* Header: stack gracefully, hide non-essential bits */
+    header { padding: .5rem .75rem; gap: .5rem; }
+    header .logo-sub { display: none; }
+    header .app-version { display: none; }
+    header .lin-logo { width: 120px; height: 34px; }
+    .header-actions { gap: .375rem; }
+    .header-actions .btn-label { display: none; }
+    .header-actions .theme-btn { width: 32px; padding: 0 !important; justify-content: center; }
+    #theme-btn { width: 32px; }
+  }
+
+  @media (max-width: 380px) {
+    header .logo { font-size: 13px; }
   }
 </style>
 </head>
 <body>
 
 <header>
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 60" width="200" height="56" style="display:block;flex-shrink:0">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 60" width="180" height="50" class="lin-logo" style="display:block;flex-shrink:0">
   <defs>
     <lineargradient id="lgrd" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" style="stop-color:#2196F3;stop-opacity:1"></stop>
@@ -155,22 +191,27 @@
   <path d="M 97 1 Q 152 -6 179 13 Q 159 3 119 13 Q 101 17 93 25 Q 102 6 97 1 Z" fill="white" opacity="0.38"></path>
   <text x="50%" y="41" text-anchor="middle" font-family="Georgia,&#39;Times New Roman&#39;,serif" font-size="27" font-style="italic" font-weight="400" fill="white" letter-spacing="1">Linde</text>
 </svg>
-  <div class="logo" style="padding-left:.25rem">PLC-WS <span>Constructor de Comandos</span></div>
-  <span class="version">FW v8.3+</span>
-  <span class="version" style="background:var(--green-bg);color:var(--green)">App v1.31</span>
-  <button class="theme-btn" onclick="saveConfig()" title="Guardar configuración en archivo JSON" style="width:auto;padding:0 10px;font-size:12px;gap:4px;display:flex;align-items:center">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-    Guardar
-  </button>
-  <label class="theme-btn" title="Cargar configuración desde archivo JSON" style="width:auto;padding:0 10px;font-size:12px;gap:4px;display:flex;align-items:center;cursor:pointer">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-    Cargar
-    <input type="file" id="load-file" accept=".json" style="display:none" onchange="loadConfig(event)">
-  </label>
-  <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Cambiar tema claro / oscuro">
-    <span id="theme-icon">🌙</span>
-  </button>
+  <div class="logo" style="padding-left:.25rem">PLC-WS <span class="logo-sub">Constructor de Comandos</span></div>
+  <span class="version app-version" style="background:var(--green-bg);color:var(--green)">App v1.50</span>
+  <div class="header-actions">
+    <button class="theme-btn" onclick="saveConfig()" title="Guardar configuración en archivo JSON" style="width:auto;padding:0 10px;font-size:12px;gap:4px;display:flex;align-items:center;cursor:pointer;color:var(--text2);background:var(--surface);border:0.5px solid var(--border-med)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+      <span class="btn-label">Guardar</span>
+    </button>
+    <label class="theme-btn" title="Cargar configuración desde archivo JSON" style="width:auto;padding:0 10px;font-size:12px;gap:4px;display:flex;align-items:center;cursor:pointer">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+      <span class="btn-label">Cargar</span>
+      <input type="file" id="load-file" accept=".json" style="display:none" onchange="loadConfig(event)">
+    </label>
+    <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Cambiar tema claro / oscuro">
+      <span id="theme-icon">🌙</span>
+    </button>
+  </div>
 </header>
+<div id="loaded-file-bar" style="display:none;background:var(--accent-bg);color:var(--accent-text);font-size:12px;padding:6px 1.5rem;text-align:center;border-bottom:0.5px solid var(--border)">
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:4px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+  Configuración cargada desde: <strong id="loaded-file-name"></strong>
+</div>
 
 <div class="container">
 
@@ -184,9 +225,9 @@
           <div class="card-subtitle">APN, servidores IP de destino y URL FOTA</div>
         </div>
       </div>
-      <span class="collapse-arrow open">▶</span>
+      <span class="collapse-arrow">▶</span>
     </div>
-    <div class="collapse-body open">
+    <div class="collapse-body">
 
       <div style="border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:.875rem">
         <div class="collapse-trigger" onclick="toggleCollapse(this)" style="padding:.75rem 1rem">
@@ -206,7 +247,7 @@
         <button class="preset-btn" onclick="apnPreset(&#39;internet.gprs.unifon.com.ar&#39;,&#39;wap&#39;,&#39;wap&#39;)">Movistar AR</button>
         <button class="preset-btn" onclick="apnPreset(&#39;gprs.personal.com&#39;,&#39;&#39;,&#39;&#39;)">Personal AR</button>
         <button class="preset-btn" onclick="apnPreset(&#39;m2mdataglobal.claro.com.ar&#39;,&#39;&#39;,&#39;&#39;)">Claro Dataglobal</button>
-        <button class="preset-btn" onclick="apnPreset(&#39;igprs.claro.com.ar&#39;,&#39;&#39;,&#39;&#39;)">Claro AR2</button>
+	<button class="preset-btn" onclick="apnPreset(&#39;igprs.claro.com.ar&#39;,&#39;&#39;,&#39;&#39;)">Claro AR-Web-Sat</button>
       </div>
 <div class="field-row">
         <div><div class="field-label">APN (host)</div></div>
@@ -229,7 +270,21 @@
             Copiar
           </button>
         </div>
-        <div class="cmd-output" id="apn-out">&gt;SCXAPNinternet.gprs.unifon.com.ar,wap,wap&lt;</div>
+        <div class="cmd-output" id="apn-out">&gt;SCXAPNinternet.ctimovil.com.ar,,&lt;</div>
+      </div>
+      <div class="fmt-box">
+        <div class="fmt-toggle" onclick="toggleFmt(this)">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          Ver formato completo del comando SCXAPN
+        </div>
+        <div class="fmt-detail">
+          <div class="fmt-syntax">&gt;SCXAPNhost,usuario,contraseña&lt;</div>
+          <table class="fmt-table">
+            <tbody><tr><td>host</td><td>Nombre del APN provisto por el operador celular</td></tr>
+            <tr><td>usuario</td><td>Usuario de autenticación PAP/CHAP — vacío si el operador no lo requiere</td></tr>
+            <tr><td>contraseña</td><td>Contraseña de autenticación — vacío si el operador no lo requiere</td></tr>
+          </tbody></table>
+        </div>
       </div>
 
         </div>
@@ -277,6 +332,22 @@
 &gt;SIP1"dm.rinho.com.ar",4031&lt;
 &gt;SIP2"http://ityt.com.ar/equipos/repo/plc-ws/plcws_app.bin"&lt;</div>
       </div>
+      <div class="fmt-box">
+        <div class="fmt-toggle" onclick="toggleFmt(this)">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          Ver formato completo del comando SIP
+        </div>
+        <div class="fmt-detail">
+          <div class="fmt-syntax">&gt;SIPx"host",puerto&lt; &nbsp;·&nbsp; &gt;SIPxip/puerto&lt; &nbsp;·&nbsp; &gt;SIP2"url"&lt;</div>
+          <table class="fmt-table">
+            <tbody><tr><td>x</td><td>Índice de destino: 0 = principal, 1 = servicio técnico, 2 = repositorio FOTA</td></tr>
+            <tr><td>host</td><td>Nombre DNS del servidor — se envía entre comillas dobles</td></tr>
+            <tr><td>ip</td><td>Dirección IP del servidor — se envía sin comillas, separada del puerto con /</td></tr>
+            <tr><td>puerto</td><td>Puerto UDP/TCP de destino (1–65535)</td></tr>
+            <tr><td>url</td><td>URL completa del firmware OTA — solo para SIP2, entre comillas dobles</td></tr>
+          </tbody></table>
+        </div>
+      </div>
         </div>
       </div>
       <div style="border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
@@ -285,26 +356,25 @@
             <span style="font-size:18px">📡</span>
             <div>
               <div style="font-size:13px;font-weight:600;color:var(--text)">Redes WiFi — SAPW</div>
-              <div style="font-size:11px;color:var(--text3)">Hasta 5 redes configurables (00–04) · IP estática u opcional DHCP</div>
+              <div style="font-size:11px;color:var(--text3)">Red técnica única (SAPW00) · IP estática opcional o DHCP</div>
             </div>
           </div>
           <span class="collapse-arrow">▶</span>
         </div>
         <div class="collapse-body" style="padding:1rem 1.25rem">
 
-          <!-- Network chips -->
-          <div class="section-label" style="margin-bottom:.5rem">Seleccionar red</div>
-          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:1rem" id="apw-chips"><div class="ai-chip active" id="apw-chip-0">AP00</div><div class="ai-chip" id="apw-chip-1">AP01</div><div class="ai-chip" id="apw-chip-2">AP02</div><div class="ai-chip" id="apw-chip-3">AP03</div><div class="ai-chip" id="apw-chip-4">AP04</div></div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:1rem">
+            Red única para conexión técnica del equipo (FOTA por WiFi y diagnóstico). SSID y contraseña fijos de fábrica.
+          </div>
 
-          <!-- Per-network fields -->
           <div style="border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem">
             <div class="field-row">
-              <div><div class="field-label">SSID</div><div class="field-hint">nombre de la red WiFi</div></div>
-              <input type="text" id="apw-ssid" placeholder="MiRedWiFi" autocomplete="off" oninput="saveAPW();buildAPW()">
+              <div><div class="field-label">SSID</div><div class="field-hint">red técnica del equipo</div></div>
+              <input type="text" id="apw-ssid" value="websat" autocomplete="off" oninput="saveAPW();buildAPW()">
             </div>
             <div class="field-row">
               <div><div class="field-label">Contraseña</div></div>
-              <input type="text" id="apw-pass" placeholder="contraseña" autocomplete="off" oninput="saveAPW();buildAPW()">
+              <input type="text" id="apw-pass" value="12345678" autocomplete="off" oninput="saveAPW();buildAPW()">
             </div>
 
             <div class="alarm-label"><span class="alarm-dot" style="background:var(--text3)"></span>IP estática <span style="font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text3)">(opcional — vacío = DHCP)</span></div>
@@ -327,7 +397,9 @@
             <div id="apw-err" class="field-error" style="display: none;"></div>
 
             <div style="display:flex;align-items:center;flex-wrap:wrap">
-              <button class="confirm-btn" id="apw-confirm-btn" onclick="confirmAPW()" style="margin-top:.75rem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Confirmar red</button>
+              <button class="confirm-btn" id="apw-confirm-btn" onclick="confirmAPW()" style="margin-top:.75rem">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Confirmar red
+              </button>
               <button class="reset-btn" onclick="resetAPW()" style="margin-top:.75rem">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 .49-3.5"></path></svg> Valores por defecto
               </button>
@@ -335,7 +407,7 @@
 
             <div class="output-box">
               <div class="output-header">
-                <span class="output-label" id="apw-cmd-label">Comando SAPW00</span>
+                <span class="output-label">Comando SAPW00</span>
                 <button class="copy-btn" id="copy-apw" onclick="copyText(&#39;apw-out&#39;,&#39;copy-apw&#39;)">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                   Copiar
@@ -343,18 +415,24 @@
               </div>
               <div class="cmd-output" id="apw-out">&gt;SAPW00websat,12345678,,,&lt;</div>
             </div>
-          </div>
 
-          <!-- Summary all 5 -->
-          <div class="all-ai-box" style="margin-top:1rem">
-            <div class="output-header">
-              <span class="output-label">Configuración de las 5 redes</span>
-              <button class="copy-btn" id="copy-apw-all" onclick="copyAllAPW()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                Copiar todos
-              </button>
+            <div class="fmt-box">
+              <div class="fmt-toggle" onclick="toggleFmt(this)">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                Ver formato completo del comando SAPW
+              </div>
+              <div class="fmt-detail">
+                <div class="fmt-syntax">&gt;SAPW00SSID,pass,ip,subnetmask,gateway&lt;</div>
+                <table class="fmt-table">
+                  <tbody><tr><td>00</td><td>Índice fijo del punto de acceso técnico</td></tr>
+                  <tr><td>SSID</td><td>Nombre de la red WiFi</td></tr>
+                  <tr><td>pass</td><td>Contraseña de la red</td></tr>
+                  <tr><td>ip</td><td>IP fija del equipo en esa red — vacío si usa DHCP</td></tr>
+                  <tr><td>subnetmask</td><td>Máscara de subred — vacío si usa DHCP</td></tr>
+                  <tr><td>gateway</td><td>Puerta de enlace — vacío si usa DHCP</td></tr>
+                </tbody></table>
+              </div>
             </div>
-            <div id="apw-all-lines"><div class="all-ai-line" style="cursor: pointer;"><div class="all-ai-ch">AP00<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAPW00websat,12345678,,,&lt;</div></div><div class="all-ai-line" style="cursor: pointer;"><div class="all-ai-ch">AP01<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAPW01INVITADOS,1234567890,,,&lt;</div></div><div class="all-ai-line" style="cursor: pointer;"><div class="all-ai-ch">AP02<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div style="font-size: 12px; color: var(--text3); font-family: var(--sans);">— vacía</div></div><div class="all-ai-line" style="cursor: pointer;"><div class="all-ai-ch">AP03<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div style="font-size: 12px; color: var(--text3); font-family: var(--sans);">— vacía</div></div><div class="all-ai-line" style="cursor: pointer;"><div class="all-ai-ch">AP04<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div style="font-size: 12px; color: var(--text3); font-family: var(--sans);">— vacía</div></div></div>
           </div>
 
         </div>
@@ -377,8 +455,8 @@
     </div>
     <div class="collapse-body">
       <div class="section-label">Seleccionar canal</div>
-      <div class="ai-grid" id="ai-chips"><div class="ai-chip active" id="chip-1" title="Temperatura bomba">AI01</div><div class="ai-chip" id="chip-2" title="Presion fase gas">AI02</div><div class="ai-chip" id="chip-3" title="Presion fase liquida">AI03</div><div class="ai-chip" id="chip-4" title="Presion bomba">AI04</div><div class="ai-chip" id="chip-5" title="Vacio">AI05</div><div class="ai-chip" id="chip-6" title="Consumo 0-10 V">AI06</div><div class="ai-chip" id="chip-7" title="Free 4-20mA">AI07</div><div class="ai-chip" id="chip-8" title="Free 4-20mA">AI08</div><div class="ai-chip" id="chip-9" title="Test 4-20mA">AI09</div><div class="ai-chip" id="chip-10" title="Test 0-10V">AI10</div></div>
-      <div id="ai-form-wrapper"><div style="border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:0"><div class="section-label" style="margin-bottom:.625rem">Canal AI01 — Temperatura bomba</div><div class="field-row"><div><div class="field-label">Tipo de señal</div></div><select id="ai-t" onchange="saveAiVal();buildAi()"><option value="A" selected="">A — corriente 4–20 mA</option><option value="V">V — tensión 0–10 V</option></select></div><div class="alarm-label"><span class="alarm-dot" style="background:var(--accent)"></span>Unidad de ingeniería</div><div class="alarm-grid"><div class="field-row"><div><div class="field-label">Mínimo</div><div class="field-hint">con punto decimal</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-min" value="-250" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div><div class="field-row"><div><div class="field-label">Máximo</div><div class="field-hint">mayor que mínimo</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-max" value="25" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div><div class="field-row"><div><div class="field-label">Descripción</div><div class="field-hint">máx. 20 caracteres</div></div><input type="text" id="ai-desc" maxlength="20" value="Temperatura bomba" oninput="saveAiVal();buildAi()"></div><div class="field-row"><div><div class="field-label">Unidad (UUU)</div><div class="field-hint">exactamente 3 chars</div></div><input type="text" id="ai-unit" maxlength="4" value="C" oninput="saveAiVal();buildAi()" style="font-family:var(--mono)"></div></div><div class="alarm-label"><span class="alarm-dot" style="background:var(--danger)"></span>Alarmas de nivel <span style="font-size:11px;color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">(vacío = deshabilitada)</span></div><div class="alarm-grid"><div class="field-row"><div><div class="field-label">HH — Alto-Alto</div><div class="field-hint">umbral crítico superior</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-hh" value="" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div><div class="field-row"><div><div class="field-label">H — Alto</div><div class="field-hint">umbral alto</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-h" value="" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div><div class="field-row"><div><div class="field-label">L — Bajo</div><div class="field-hint">umbral bajo</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-l" value="" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div><div class="field-row"><div><div class="field-label">LL — Bajo-Bajo</div><div class="field-hint">umbral crítico inferior</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-ll" value="" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div></div><div class="alarm-label"><span class="alarm-dot" style="background:var(--amber)"></span>Alarma diferencial <span style="font-size:11px;color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">(0 = deshabilitada)</span></div><div class="alarm-grid"><div class="field-row"><div><div class="field-label">DIF — Diferencial</div><div class="field-hint">variación mínima para disparar</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-dif" value="" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div><div class="field-row"><div><div class="field-label">TT — Ventana (s)</div><div class="field-hint">segundos de observación</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-tt" value="" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div></div><div id="ai-err" class="field-error" style="display: none;"></div><div style="display:flex;align-items:center;flex-wrap:wrap"><button class="confirm-btn" id="confirm-btn" onclick="confirmAiCh(1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Confirmar canal</button><button class="reset-btn" onclick="resetAiCh(1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 .49-3.5"></path></svg> Valores por defecto</button></div><div class="output-box"><div class="output-header"><span class="output-label">Comando SAI01</span><button class="copy-btn" id="copy-ai" onclick="copyText(&#39;ai-out&#39;,&#39;copy-ai&#39;)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>Copiar</button></div><div class="cmd-output" id="ai-out">&gt;SAI01,A,-250,25,Temperatura bomba,C  ,,,,,,&lt;</div></div></div></div>
+      <div class="ai-grid" id="ai-chips"><div class="ai-chip active" id="chip-1" title="Temperatura bomba">AI01</div><div class="ai-chip" id="chip-2" title="Presion fase liquida">AI02</div><div class="ai-chip" id="chip-3" title="Presion fase gaseosa">AI03</div><div class="ai-chip" id="chip-4" title="Presion salida bomba">AI04</div><div class="ai-chip" id="chip-5" title="Vacio">AI05</div><div class="ai-chip" id="chip-6" title="Consumo corriente">AI06</div><div class="ai-chip" id="chip-7" title="Presion entrada bomb">AI07</div><div class="ai-chip" id="chip-8" title="Free 4-20mA">AI08</div><div class="ai-chip" id="chip-9" title="Test 4-20mA">AI09</div><div class="ai-chip" id="chip-10" title="Test 0-10V">AI10</div></div>
+      <div id="ai-form-wrapper"><div style="border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:0"><div class="section-label" style="margin-bottom:.625rem">Canal AI01 — Temperatura bomba</div><div class="field-row"><div><div class="field-label">Tipo de señal</div></div><select id="ai-t" onchange="saveAiVal();buildAi()"><option value="A" selected="">A — corriente 4–20 mA</option><option value="V">V — tensión 0–10 V</option></select></div><div class="alarm-label"><span class="alarm-dot" style="background:var(--accent)"></span>Unidad de ingeniería</div><div class="alarm-grid"><div class="field-row"><div><div class="field-label">Mínimo</div><div class="field-hint">con punto decimal</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-min" value="-250" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div><div class="field-row"><div><div class="field-label">Máximo</div><div class="field-hint">mayor que mínimo</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-max" value="25" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div></div><div class="field-row"><div><div class="field-label">Descripción</div><div class="field-hint">máx. 20 caracteres</div></div><input type="text" id="ai-desc" maxlength="20" value="Temperatura bomba" oninput="saveAiVal();buildAi()"></div><div class="field-row"><div><div class="field-label">Unidad (UUU)</div><div class="field-hint">exactamente 3 chars</div></div><input type="text" id="ai-unit" maxlength="4" value="C" oninput="saveAiVal();buildAi()" style="font-family:var(--mono);max-width:160px"></div><div class="alarm-label"><span class="alarm-dot" style="background:var(--danger)"></span>Alarmas de nivel <span style="font-size:11px;color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">(vacío = deshabilitada)</span></div><div class="alarm-grid"><div class="field-row"><div><div class="field-label">HH — Alto-Alto</div><div class="field-hint">umbral crítico superior</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-hh" value="" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div><div class="field-row"><div><div class="field-label">H — Alto</div><div class="field-hint">umbral alto</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-h" value="" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div><div class="field-row"><div><div class="field-label">L — Bajo</div><div class="field-hint">umbral bajo</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-l" value="" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div><div class="field-row"><div><div class="field-label">LL — Bajo-Bajo</div><div class="field-hint">umbral crítico inferior</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-ll" value="" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div></div><div class="alarm-label"><span class="alarm-dot" style="background:var(--amber)"></span>Alarma diferencial <span style="font-size:11px;color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">(0 = deshabilitada)</span></div><div class="alarm-grid"><div class="field-row"><div><div class="field-label">DIF — Diferencial</div><div class="field-hint">variación mínima para disparar</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-dif" value="" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div><div class="field-row"><div><div class="field-label">TT — Ventana (s)</div><div class="field-hint">segundos de observación</div></div><input type="text" inputmode="decimal" class="num-field" id="ai-tt" value="" autocomplete="off" oninput="sanitizeNum(this);saveAiVal();buildAi()"></div></div><div id="ai-err" class="field-error" style="display: none;"></div><div style="display:flex;align-items:center;flex-wrap:wrap"><button class="confirm-btn" id="confirm-btn" onclick="confirmAiCh(1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Confirmar canal</button><button class="reset-btn" onclick="resetAiCh(1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 .49-3.5"></path></svg> Valores por defecto</button></div><div class="output-box"><div class="output-header"><span class="output-label">Comando SAI01</span><button class="copy-btn" id="copy-ai" onclick="copyText(&#39;ai-out&#39;,&#39;copy-ai&#39;)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>Copiar</button></div><div class="cmd-output" id="ai-out">&gt;SAI01,A,-250,25,Temperatura bomba,C  ,,,,,,&lt;</div></div><div class="fmt-box"><div class="fmt-toggle" onclick="toggleFmt(this)"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>Ver formato completo del comando SAI</div><div class="fmt-detail"><div class="fmt-syntax">&gt;SAInn,A/V,min,max,desc,uuu,hh,h,l,ll,dif,t&lt;</div><table class="fmt-table"><tbody><tr><td>nn</td><td>Número de canal (01–10)</td></tr><tr><td>A/V</td><td>Tipo de señal: A = corriente (mA), V = tensión (Volts)</td></tr><tr><td>min</td><td>Valor mínimo de la variable en unidades de ingeniería</td></tr><tr><td>max</td><td>Valor máximo de la variable en unidades de ingeniería</td></tr><tr><td>desc</td><td>Descripción de la entrada (hasta 20 caracteres)</td></tr><tr><td>uuu</td><td>Unidad de ingeniería (3 caracteres)</td></tr><tr><td>hh</td><td>High-High — alto crítico. Límite superior crítico; se activa cuando la variable supera un valor peligroso o fuera de condición segura. Alarma de máxima prioridad, puede asociarse a acciones automáticas de protección.</td></tr><tr><td>h</td><td>High — alto / advertencia alta. Límite superior de advertencia; la variable supera el rango normal pero aún no llega al nivel crítico. Anticipa una condición problemática.</td></tr><tr><td>l</td><td>Low — bajo / advertencia baja. Límite inferior de advertencia; la variable cae por debajo del rango normal. Requiere atención antes de volverse crítica.</td></tr><tr><td>ll</td><td>Low-Low — bajo crítico. Límite inferior crítico; la variable baja por debajo de un valor mínimo seguro. Alarma grave, puede disparar protecciones o paradas.</td></tr><tr><td>dif</td><td>Diferencial — histéresis de alarma. Banda que evita activaciones repetidas cuando la señal oscila cerca del umbral. Define cuánto debe volver la variable a la zona normal antes de limpiar la alarma.</td></tr><tr><td>t</td><td>Tiempo — retardo de validación. Tiempo mínimo que la condición de alarma debe mantenerse antes de activarse. Filtra picos breves, ruido o transitorios normales.</td></tr></tbody></table></div></div></div></div>
 
       <!-- ALL 10 AI SUMMARY -->
       <div class="all-ai-box">
@@ -389,12 +467,171 @@
             Copiar todos
           </button>
         </div>
-        <div id="all-ai-lines"><div class="all-ai-line"><div class="all-ai-ch">AI01<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI01,A,-250,25,Temperatura bomba,C  ,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI02<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI02,A,0,6000,Presion fase gas,mba,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI03<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI03,A,0,6000,Presion fase liquida,mba,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI04<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI04,A,0,40,Presion bomba,bar,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI05<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI05,A,0,1000,Vacio,um ,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI06<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI06,V,0,50,Consumo 0-10 V,A  ,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI07<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI07,A,4,20,Free 4-20mA,mA ,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI08<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI08,A,4,20,Free 4-20mA,mA ,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI09<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI09,A,4,20,Test 4-20mA,mA ,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI10<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI10,V,0,10,Test 0-10V,V  ,,,,,,&lt;</div></div></div>
+        <div id="all-ai-lines"><div class="all-ai-line"><div class="all-ai-ch">AI01<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI01,A,-250,25,Temperatura bomba,C  ,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI02<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI02,A,0,6,Presion fase liquida,Bar,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI03<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI03,A,0,6,Presion fase gaseosa,Bar,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI04<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI04,A,0,40,Presion salida bomba,Bar,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI05<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI05,A,0,1000,Vacio,um ,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI06<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI06,V,0,50,Consumo corriente,A  ,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI07<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI07,A,0,6,Presion entrada bomb,BAR,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI08<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI08,A,4,20,Free 4-20mA,mA ,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI09<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI09,A,4,20,Test 4-20mA,mA ,,,,,,&lt;</div></div><div class="all-ai-line"><div class="all-ai-ch">AI10<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:var(--border-med)"></span></div><div class="all-ai-cmd" style="color: var(--text3);">&gt;SAI10,V,0,10,Test 0-10V,V  ,,,,,,&lt;</div></div></div>
       </div>
     </div>
   </div>
 
 
+
+
+  <!-- ═══ ENTRADAS DIGITALES ═══ -->
+  <div class="card">
+    <div class="collapse-trigger" onclick="toggleCollapse(this)">
+      <div style="display:flex;align-items:center;gap:.75rem">
+        <div class="card-icon" style="margin:0">🔌</div>
+        <div>
+          <div class="card-title">Entradas digitales — SDI</div>
+          <div class="card-subtitle">Configuración de inversión de lógica DI1 a DI9</div>
+        </div>
+      </div>
+      <span class="collapse-arrow">▶</span>
+    </div>
+    <div class="collapse-body">
+
+      <div style="font-size:12px;color:var(--text3);margin-bottom:1.25rem;line-height:1.6">
+        Cada entrada puede estar en lógica <strong>normal (0)</strong> o <strong>invertida (1)</strong>.
+        El comando incluye 9 caracteres ASCII en orden DI1→DI9.
+      </div>
+
+      <!-- DI table -->
+      <div style="border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.25rem">
+        <div style="display:grid;grid-template-columns:60px 1fr auto;align-items:center;padding:.5rem 1rem;background:var(--surface2);border-bottom:0.5px solid var(--border)">
+          <div class="section-label" style="margin:0">Canal</div>
+          <div class="section-label" style="margin:0">Descripción</div>
+          <div class="section-label" style="margin:0;text-align:center">Lógica</div>
+        </div>
+        <div id="di-rows">
+        <div style="display:grid;grid-template-columns:56px 1fr 200px;align-items:center;padding:.625rem 1rem;gap:12px;border-bottom:0.5px solid var(--border);">
+          <div style="font-size:13px;font-weight:600;color:var(--accent);font-family:var(--mono)">DI1</div>
+          <div>
+            <div style="font-size:13px;color:var(--text2)">Encendido de Bomba Derecha</div>
+            
+          </div>
+          <div style="display:flex;border:0.5px solid var(--border-med);border-radius:var(--radius);overflow:hidden">
+            <button id="di-norm-1" onclick="setDI(1,0)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:var(--accent-bg);color:var(--accent-text)">Normal</button>
+            <button id="di-inv-1" onclick="setDI(1,1)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:transparent;color:var(--text3)">Invertida</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:56px 1fr 200px;align-items:center;padding:.625rem 1rem;gap:12px;border-bottom:0.5px solid var(--border);">
+          <div style="font-size:13px;font-weight:600;color:var(--accent);font-family:var(--mono)">DI2</div>
+          <div>
+            <div style="font-size:13px;color:var(--text2)">Detección de Fase</div>
+            
+          </div>
+          <div style="display:flex;border:0.5px solid var(--border-med);border-radius:var(--radius);overflow:hidden">
+            <button id="di-norm-2" onclick="setDI(2,0)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:var(--accent-bg);color:var(--accent-text)">Normal</button>
+            <button id="di-inv-2" onclick="setDI(2,1)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:transparent;color:var(--text3)">Invertida</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:56px 1fr 200px;align-items:center;padding:.625rem 1rem;gap:12px;border-bottom:0.5px solid var(--border);">
+          <div style="font-size:13px;font-weight:600;color:var(--accent);font-family:var(--mono)">DI3</div>
+          <div>
+            <div style="font-size:13px;color:var(--text2)">Sobrecarga / Guardamotor</div>
+            
+          </div>
+          <div style="display:flex;border:0.5px solid var(--border-med);border-radius:var(--radius);overflow:hidden">
+            <button id="di-norm-3" onclick="setDI(3,0)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:var(--accent-bg);color:var(--accent-text)">Normal</button>
+            <button id="di-inv-3" onclick="setDI(3,1)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:transparent;color:var(--text3)">Invertida</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:56px 1fr 200px;align-items:center;padding:.625rem 1rem;gap:12px;border-bottom:0.5px solid var(--border);">
+          <div style="font-size:13px;font-weight:600;color:var(--accent);font-family:var(--mono)">DI4</div>
+          <div>
+            <div style="font-size:13px;color:var(--text2)">Encendido de Bomba Izquierda</div>
+            
+          </div>
+          <div style="display:flex;border:0.5px solid var(--border-med);border-radius:var(--radius);overflow:hidden">
+            <button id="di-norm-4" onclick="setDI(4,0)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:var(--accent-bg);color:var(--accent-text)">Normal</button>
+            <button id="di-inv-4" onclick="setDI(4,1)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:transparent;color:var(--text3)">Invertida</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:56px 1fr 200px;align-items:center;padding:.625rem 1rem;gap:12px;border-bottom:0.5px solid var(--border);">
+          <div style="font-size:13px;font-weight:600;color:var(--accent);font-family:var(--mono)">DI5</div>
+          <div>
+            <div style="font-size:13px;color:var(--text2)">Presostato 1</div>
+            
+          </div>
+          <div style="display:flex;border:0.5px solid var(--border-med);border-radius:var(--radius);overflow:hidden">
+            <button id="di-norm-5" onclick="setDI(5,0)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:var(--accent-bg);color:var(--accent-text)">Normal</button>
+            <button id="di-inv-5" onclick="setDI(5,1)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:transparent;color:var(--text3)">Invertida</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:56px 1fr 200px;align-items:center;padding:.625rem 1rem;gap:12px;border-bottom:0.5px solid var(--border);">
+          <div style="font-size:13px;font-weight:600;color:var(--accent);font-family:var(--mono)">DI6</div>
+          <div>
+            <div style="font-size:13px;color:var(--text2)">Presostato 2</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:1px;font-style:italic">depende de la cisterna</div>
+          </div>
+          <div style="display:flex;border:0.5px solid var(--border-med);border-radius:var(--radius);overflow:hidden">
+            <button id="di-norm-6" onclick="setDI(6,0)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:var(--accent-bg);color:var(--accent-text)">Normal</button>
+            <button id="di-inv-6" onclick="setDI(6,1)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:transparent;color:var(--text3)">Invertida</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:56px 1fr 200px;align-items:center;padding:.625rem 1rem;gap:12px;border-bottom:0.5px solid var(--border);">
+          <div style="font-size:13px;font-weight:600;color:var(--accent);font-family:var(--mono)">DI7</div>
+          <div>
+            <div style="font-size:13px;color:var(--text2)">Estado Transformador 24VAC</div>
+            
+          </div>
+          <div style="display:flex;border:0.5px solid var(--border-med);border-radius:var(--radius);overflow:hidden">
+            <button id="di-norm-7" onclick="setDI(7,0)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:var(--accent-bg);color:var(--accent-text)">Normal</button>
+            <button id="di-inv-7" onclick="setDI(7,1)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:transparent;color:var(--text3)">Invertida</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:56px 1fr 200px;align-items:center;padding:.625rem 1rem;gap:12px;border-bottom:0.5px solid var(--border);">
+          <div style="font-size:13px;font-weight:600;color:var(--accent);font-family:var(--mono)">DI8</div>
+          <div>
+            <div style="font-size:13px;color:var(--text2)">Generador</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:1px;font-style:italic">depende de la cisterna</div>
+          </div>
+          <div style="display:flex;border:0.5px solid var(--border-med);border-radius:var(--radius);overflow:hidden">
+            <button id="di-norm-8" onclick="setDI(8,0)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:var(--accent-bg);color:var(--accent-text)">Normal</button>
+            <button id="di-inv-8" onclick="setDI(8,1)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:transparent;color:var(--text3)">Invertida</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:56px 1fr 200px;align-items:center;padding:.625rem 1rem;gap:12px;">
+          <div style="font-size:13px;font-weight:600;color:var(--accent);font-family:var(--mono)">DI9</div>
+          <div>
+            <div style="font-size:13px;color:var(--text2)">Disponible</div>
+            
+          </div>
+          <div style="display:flex;border:0.5px solid var(--border-med);border-radius:var(--radius);overflow:hidden">
+            <button id="di-norm-9" onclick="setDI(9,0)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:var(--accent-bg);color:var(--accent-text)">Normal</button>
+            <button id="di-inv-9" onclick="setDI(9,1)" style="flex:1;padding:6px 0;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:var(--sans);background:transparent;color:var(--text3)">Invertida</button>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div id="di-err" class="field-error"></div>
+
+      <div class="output-box">
+        <div class="output-header">
+          <span class="output-label">Comando SDI</span>
+          <button class="copy-btn" id="copy-di" onclick="copyText(&#39;di-out&#39;,&#39;copy-di&#39;)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            Copiar
+          </button>
+        </div>
+        <div class="cmd-output" id="di-out">&gt;SDI000000000&lt;</div>
+        <div class="fmt-box">
+          <div class="fmt-toggle" onclick="toggleFmt(this)">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            Ver formato completo del comando SDI
+          </div>
+          <div class="fmt-detail">
+            <div class="fmt-syntax">&gt;SDIdi1di2di3di4di5di6di7di8di9&lt;</div>
+            <table class="fmt-table">
+              <tbody><tr><td>DI1..DI9</td><td>Un carácter ASCII por entrada digital — <strong>0</strong> = lógica normal, <strong>1</strong> = lógica invertida</td></tr>
+              <tr><td>Consulta</td><td><code style="font-family:var(--mono);color:var(--accent)">&gt;QDI&lt;</code> — respuesta: <code style="font-family:var(--mono);color:var(--accent)">RDIdi1di2di3di4di5di6di7di8di9</code></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
 
   <!-- ═══ LINEALIZACIÓN Y SCRIPT ═══ -->
   <div class="card">
@@ -403,7 +640,7 @@
         <div class="card-icon" style="margin:0">🛢️</div>
         <div>
           <div class="card-title">Linealización de cisterna y control de script</div>
-          <div class="card-subtitle">SCL — tres tramos lineales · SSCR — arranque y parada del script asociado</div>
+          <div class="card-subtitle">SCL — cuatro tramos lineales + densidad · SSCR — arranque y parada del script asociado</div>
         </div>
       </div>
       <span class="collapse-arrow">▶</span>
@@ -411,12 +648,13 @@
     <div class="collapse-body">
       <div class="alarm-label"><span class="alarm-dot" style="background:var(--accent)"></span>Linealización — SCL</div>
 
-
       <div style="font-size:12px;color:var(--text3);margin-bottom:1.25rem;line-height:1.6">
         Modelo: <code style="font-family:var(--mono);font-size:12px;color:var(--accent)">y = mₙ·x + bₙ</code> &nbsp;·&nbsp;
         Tramo 1: <code style="font-family:var(--mono);font-size:12px">0 → n1</code> &nbsp;·&nbsp;
         Tramo 2: <code style="font-family:var(--mono);font-size:12px">n1 → n2</code> &nbsp;·&nbsp;
-        Tramo 3: <code style="font-family:var(--mono);font-size:12px">n2 → tope</code>
+        Tramo 3: <code style="font-family:var(--mono);font-size:12px">n2 → n3</code> &nbsp;·&nbsp;
+        Tramo 4: <code style="font-family:var(--mono);font-size:12px">n3 → tope</code> &nbsp;·&nbsp;
+        Densidad del gas líquido: <code style="font-family:var(--mono);font-size:12px">densidad</code>
       </div>
 
       <!-- breakpoints -->
@@ -427,21 +665,29 @@
           <input type="text" inputmode="decimal" class="num-field" id="cl-n1" value="1800" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
         </div>
         <div class="field-row">
-          <div><div class="field-label">n2 — fin tramo 2</div><div class="field-hint">n2 debe ser mayor que n1</div></div>
-          <input type="text" inputmode="decimal" class="num-field" id="cl-n2" value="7400" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
+          <div><div class="field-label">n2 — fin tramo 2</div><div class="field-hint">valor del sensor en el segundo corte</div></div>
+          <input type="text" inputmode="decimal" class="num-field" id="cl-n2" value="2700" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
+        </div>
+        <div class="field-row">
+          <div><div class="field-label">n3 — fin tramo 3</div><div class="field-hint">n3 &gt; n2 &gt; n1</div></div>
+          <input type="text" inputmode="decimal" class="num-field" id="cl-n3" value="6500" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
         </div>
       </div>
+
+      <div id="cl-breakpoint-err" class="field-error" style="display: none;"></div>
+
+      <div class="divider"></div>
 
       <!-- tramo 1 -->
       <div class="alarm-label"><span class="alarm-dot" style="background:#534AB7"></span>Tramo 1 &nbsp;<span style="font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text3)">0 → n1</span></div>
       <div class="alarm-grid">
         <div class="field-row">
           <div><div class="field-label">m1 — pendiente</div></div>
-          <input type="text" inputmode="decimal" class="num-field" id="cl-m1" value="1242" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
+          <input type="text" inputmode="decimal" class="num-field" id="cl-m1" value="1391" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
         </div>
         <div class="field-row">
           <div><div class="field-label">b1 — ordenada al origen</div></div>
-          <input type="text" inputmode="decimal" class="num-field" id="cl-b1" value="270990" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
+          <input type="text" inputmode="decimal" class="num-field" id="cl-b1" value="367877" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
         </div>
       </div>
 
@@ -450,26 +696,54 @@
       <div class="alarm-grid">
         <div class="field-row">
           <div><div class="field-label">m2 — pendiente</div></div>
-          <input type="text" inputmode="decimal" class="num-field" id="cl-m2" value="2032" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
+          <input type="text" inputmode="decimal" class="num-field" id="cl-m2" value="1821" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
         </div>
         <div class="field-row">
           <div><div class="field-label">b2 — ordenada al origen</div></div>
-          <input type="text" inputmode="decimal" class="num-field" id="cl-b2" value="1611400" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
+          <input type="text" inputmode="decimal" class="num-field" id="cl-b2" value="1141877" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
         </div>
       </div>
 
       <!-- tramo 3 -->
-      <div class="alarm-label"><span class="alarm-dot" style="background:var(--green)"></span>Tramo 3 &nbsp;<span style="font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text3)">n2 → tope</span></div>
+      <div class="alarm-label"><span class="alarm-dot" style="background:var(--green)"></span>Tramo 3 &nbsp;<span style="font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text3)">n2 → n3</span></div>
       <div class="alarm-grid">
         <div class="field-row">
           <div><div class="field-label">m3 — pendiente</div></div>
-          <input type="text" inputmode="decimal" class="num-field" id="cl-m3" value="149" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
+          <input type="text" inputmode="decimal" class="num-field" id="cl-m3" value="2085" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
         </div>
         <div class="field-row">
           <div><div class="field-label">b3 — ordenada al origen</div></div>
-          <input type="text" inputmode="decimal" class="num-field" id="cl-b3" value="2235700" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
+          <input type="text" inputmode="decimal" class="num-field" id="cl-b3" value="1854677" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
         </div>
       </div>
+
+      <!-- tramo 4 -->
+      <div class="alarm-label"><span class="alarm-dot" style="background:var(--blue)"></span>Tramo 4 &nbsp;<span style="font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text3)">n3 → tope</span></div>
+      <div class="alarm-grid">
+        <div class="field-row">
+          <div><div class="field-label">m4 — pendiente</div></div>
+          <input type="text" inputmode="decimal" class="num-field" id="cl-m4" value="1655" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
+        </div>
+        <div class="field-row">
+          <div><div class="field-label">b4 — ordenada al origen</div></div>
+          <input type="text" inputmode="decimal" class="num-field" id="cl-b4" value="940323" autocomplete="off" oninput="sanitizeNum(this);buildCL()">
+        </div>
+      </div>
+
+      <!-- densidad -->
+      <div class="alarm-label"><span class="alarm-dot" style="background:var(--danger)"></span>Gas líquido transportado</div>
+      <div class="field-row">
+        <div>
+          <div class="field-label">Fluido</div>
+          <div class="field-hint">define la densidad del gas líquido</div>
+        </div>
+        <select id="cl-fluido" onchange="onFluidoChange()">
+          <option value="1.14">Oxígeno — 1.14 g/cm³</option>
+          <option value="0.808">Nitrógeno — 0.808 g/cm³</option>
+          <option value="1.39">Argón — 1.39 g/cm³</option>
+        </select>
+      </div>
+      <input type="hidden" id="cl-dens" value="1.14">
 
       <div id="cl-err" class="field-error" style="display: none;"></div>
 
@@ -481,7 +755,22 @@
             Copiar
           </button>
         </div>
-        <div class="cmd-output" id="cl-out">&gt;SCL1800,7400,1242,270990,2032,1611400,149,2235700&lt;</div>
+        <div class="cmd-output" id="cl-out">&gt;SCL1800,2700,6500,1391,367877,1821,1141877,2085,1854677,1655,940323,1.14&lt;</div>
+      </div>
+      <div class="fmt-box">
+        <div class="fmt-toggle" onclick="toggleFmt(this)">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          Ver formato completo del comando SCL
+        </div>
+        <div class="fmt-detail">
+          <div class="fmt-syntax">&gt;SCLn1,n2,n3,m1,b1,m2,b2,m3,b3,m4,b4,dens&lt;</div>
+          <table class="fmt-table">
+            <tbody><tr><td>n1,n2,n3</td><td>Puntos de corte entre tramos — deben cumplir n3 &gt; n2 &gt; n1</td></tr>
+            <tr><td>m1..m4</td><td>Pendiente de cada tramo lineal (y = m·x + b)</td></tr>
+            <tr><td>b1..b4</td><td>Ordenada al origen de cada tramo</td></tr>
+            <tr><td>dens</td><td>Densidad del gas líquido transportado (g/cm³)</td></tr>
+          </tbody></table>
+        </div>
       </div>
 
       <div class="divider"></div>
@@ -508,6 +797,19 @@
           </button>
         </div>
         <div class="cmd-output empty" id="scr1-out">Seleccioná Arrancar o Parar para generar el comando</div>
+      </div>
+      <div class="fmt-box">
+        <div class="fmt-toggle" onclick="toggleFmt(this)">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          Ver formato completo del comando SSCR
+        </div>
+        <div class="fmt-detail">
+          <div class="fmt-syntax">&gt;SSCRn:ON/OFF&lt;</div>
+          <table class="fmt-table">
+            <tbody><tr><td>n</td><td>Número de script — actualmente solo Script 1 está disponible</td></tr>
+            <tr><td>ON/OFF</td><td>Arranca (ON) o detiene (OFF) la ejecución del script</td></tr>
+          </tbody></table>
+        </div>
       </div>
 
     </div>
@@ -547,6 +849,18 @@
         </div>
         <div class="cmd-output" id="std-out">&gt;STD180&lt;</div>
       </div>
+      <div class="fmt-box">
+        <div class="fmt-toggle" onclick="toggleFmt(this)">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          Ver formato completo del comando STD
+        </div>
+        <div class="fmt-detail">
+          <div class="fmt-syntax">&gt;STDxxx&lt;</div>
+          <table class="fmt-table">
+            <tbody><tr><td>xxx</td><td>Intervalo de envío de tramas RCQ en segundos — rango 30 a 3600</td></tr>
+          </tbody></table>
+        </div>
+      </div>
 
       <div class="divider"></div>
 
@@ -569,6 +883,18 @@
           </button>
         </div>
         <div class="cmd-output" id="ska-out">&gt;SKA60&lt;</div>
+      </div>
+      <div class="fmt-box">
+        <div class="fmt-toggle" onclick="toggleFmt(this)">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          Ver formato completo del comando SKA
+        </div>
+        <div class="fmt-detail">
+          <div class="fmt-syntax">&gt;SKAxxx&lt;</div>
+          <table class="fmt-table">
+            <tbody><tr><td>xxx</td><td>Intervalo de Keep-Alive hacia la plataforma de backup en segundos — rango 15 a 3600</td></tr>
+          </tbody></table>
+        </div>
       </div>
 
       <div class="divider"></div>
@@ -618,6 +944,20 @@
         </div>
       </div>
 
+      <div class="fmt-box">
+        <div class="fmt-toggle" onclick="toggleFmt(this)">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          Ver formato completo del comando STMR
+        </div>
+        <div class="fmt-detail">
+          <div class="fmt-syntax">&gt;STMRx:n&lt;</div>
+          <table class="fmt-table">
+            <tbody><tr><td>x</td><td>Número de timer — solo 1 y 2 son configurables (3 y 4 son no reseteables)</td></tr>
+            <tr><td>n</td><td>Valor del timer en minutos — rango 0 a 9 999 999</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -629,7 +969,7 @@
         <div class="card-icon" style="margin:0">🔄</div>
         <div>
           <div class="card-title">Procedimiento de actualización — FOTA</div>
-          <div class="card-subtitle">Instructivo v1.0 — por WiFi (FW v8.3+) o por Módem (FW v9.3+)</div>
+          <div class="card-subtitle">Instructivo v1.0 — por WiFi o por Módem</div>
         </div>
       </div>
       <span class="collapse-arrow">▶</span>
@@ -643,7 +983,7 @@
             <span style="font-size:18px">📶</span>
             <div>
               <div style="font-size:13px;font-weight:600;color:var(--text)">Actualización por WiFi</div>
-              <div style="font-size:11px;color:var(--text3)">Requiere red websat · FW v8.3+</div>
+              <div style="font-size:11px;color:var(--text3)">Requiere red websat</div>
             </div>
           </div>
           <span class="collapse-arrow">▶</span>
@@ -743,7 +1083,7 @@
             <span style="font-size:18px">📡</span>
             <div>
               <div style="font-size:13px;font-weight:600;color:var(--text)">Actualización por Módem</div>
-              <div style="font-size:11px;color:var(--text3)">Sin WiFi, solo señal celular · FW v9.3+</div>
+              <div style="font-size:11px;color:var(--text3)">Sin WiFi, solo señal celular</div>
             </div>
           </div>
           <span class="collapse-arrow">▶</span>
@@ -793,7 +1133,7 @@
         <div style="display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start">
           <div style="width:28px;height:28px;border-radius:50%;background:var(--amber-bg);color:var(--amber);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">4</div>
           <div style="padding-top:4px">
-            <div style="font-size:14px;color:var(--text)">Esperar <strong>2 minutos</strong></div><div style="font-size:13px;color:var(--text2);margin-top:4px">Aguardar que el equipo descargue, flashee y reinicie.</div>
+            <div style="font-size:14px;color:var(--text)">Esperar <strong>6 minutos</strong></div><div style="font-size:13px;color:var(--text2);margin-top:4px">Aguardar que el equipo descargue, flashee y reinicie.</div>
             
           </div>
         </div>
@@ -844,9 +1184,9 @@
       <span class="collapse-arrow">▶</span>
     </div>
     <div class="collapse-body">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+      <div class="ref-grid">
         <div>
-          <div class="section-label">Consultas — Q (responden con SMS)</div>
+          <div class="section-label">Consultas — Q</div>
           <table style="width:100%;border-collapse:collapse;font-size:13px">
             <tbody><tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;QGPS&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Posición GPS + mapa</td></tr>
             <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;QIO&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Estado I/O completo (4 SMS)</td></tr>
@@ -862,11 +1202,12 @@
             <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;QAPWn&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Consulta red WiFi n → RAPWn...</td></tr>
             <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;QSCRn&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Consulta estado script n</td></tr>
             <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;QCQ&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Trama RCQ (UDP)</td></tr>
+            <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;QDI&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Consulta inversión entradas digitales</td></tr>
             <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;QHELP&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Ayuda de comandos</td></tr>
           </tbody></table>
         </div>
         <div>
-          <div class="section-label">Seteos — S (sin respuesta SMS)</div>
+          <div class="section-label">Seteos — S</div>
           <table style="width:100%;border-collapse:collapse;font-size:13px">
             <tbody><tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;SIPx"host",pto&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">IP destino x</td></tr>
             <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;SIP2"url"&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">URL firmware FOTA</td></tr>
@@ -877,10 +1218,11 @@
             <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;STDxxx&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Intervalo RCQ (30–3600 s)</td></tr>
             <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;SKAxxx&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Keep-alive backup (15–3600 s)</td></tr>
             <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;STMRx:n&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Timer x = n min (solo T1 y T2)</td></tr>
+            <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;SDIdi1..di9&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Inversión lógica entradas digitales DI1–DI9</td></tr>
             <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;SSCRn:ON/OFF&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Arrancar / parar script n</td></tr>
             <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;SRESET&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Reiniciar equipo</td></tr>
-            <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;SFRMM1&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Actualización OTA por WiFi (FW v8.3+)</td></tr>
-            <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;SFRMM2&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Actualización OTA por Módem (FW v9.3+)</td></tr>
+            <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;SFRMM1&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Actualización OTA por WiFi</td></tr>
+            <tr><td style="padding:5px 0;font-family:var(--mono);color:var(--accent)">&gt;SFRMM2&lt;</td><td style="padding:5px 0 5px 12px;color:var(--text2)">Actualización OTA por Módem</td></tr>
             <tr style="background:rgba(163,45,45,.06)"><td style="padding:5px 0;font-family:var(--mono);color:var(--danger)">&gt;SFACTORY&lt;</td><td style="padding:5px 0 5px 12px;color:var(--danger)">⚠ Factory reset — irreversible</td></tr>
           </tbody></table>
         </div>
@@ -892,7 +1234,7 @@
 </div>
 
 <footer>
-  Setup PLC-WS — Generador de comandos &nbsp;·&nbsp; FW v8.3+ &nbsp;·&nbsp; App v1.31 &nbsp;·&nbsp;
+  Setup PLC-WS — Generador de comandos &nbsp;·&nbsp; App v1.50 &nbsp;·&nbsp;
   <a href="http://web-sat.com.ar/" target="_blank" rel="noopener">WebSat</a>
 </footer>
 
@@ -916,16 +1258,16 @@ function toggleTheme() {
 
 // ── AI DEFAULTS ───────────────────────────────────────────────────────────
 var aiDef = [
-  { ch:1,  t:'A', min:-250, max:25,   unit:'C  ', desc:'Temperatura bomba'    },
-  { ch:2,  t:'A', min:0,    max:6000, unit:'mbar', desc:'Presion fase gas'    },
-  { ch:3,  t:'A', min:0,    max:6000, unit:'mbar', desc:'Presion fase liquida'},
-  { ch:4,  t:'A', min:0,    max:40,   unit:'bar',  desc:'Presion bomba'       },
-  { ch:5,  t:'A', min:0,    max:1000, unit:'um ',  desc:'Vacio'               },
-  { ch:6,  t:'V', min:0,    max:50,   unit:'A  ',  desc:'Consumo 0-10 V'     },
-  { ch:7,  t:'A', min:4,    max:20,   unit:'mA ',  desc:'Free 4-20mA'        },
-  { ch:8,  t:'A', min:4,    max:20,   unit:'mA ',  desc:'Free 4-20mA'        },
-  { ch:9,  t:'A', min:4,    max:20,   unit:'mA ',  desc:'Test 4-20mA'        },
-  { ch:10, t:'V', min:0,    max:10,   unit:'V  ',  desc:'Test 0-10V'         }
+  { ch:1,  t:'A', min:-250, max:25,   unit:'C  ',  desc:'Temperatura bomba'     },
+  { ch:2,  t:'A', min:0,    max:6,    unit:'Bar',  desc:'Presion fase liquida'  },
+  { ch:3,  t:'A', min:0,    max:6,    unit:'Bar',  desc:'Presion fase gaseosa'  },
+  { ch:4,  t:'A', min:0,    max:40,   unit:'Bar',  desc:'Presion salida bomba'  },
+  { ch:5,  t:'A', min:0,    max:1000, unit:'um ',  desc:'Vacio'                 },
+  { ch:6,  t:'V', min:0,    max:50,   unit:'A  ',  desc:'Consumo corriente'     },
+  { ch:7,  t:'A', min:0,    max:6,    unit:'BAR ', desc:'Presion entrada bomb'  },
+  { ch:8,  t:'A', min:4,    max:20,   unit:'mA ',  desc:'Free 4-20mA'           },
+  { ch:9,  t:'A', min:4,    max:20,   unit:'mA ',  desc:'Test 4-20mA'           },
+  { ch:10, t:'V', min:0,    max:10,   unit:'V  ',  desc:'Test 0-10V'            }
 ];
 
 // In-memory values per channel (all alarm fields default to 0)
@@ -1147,14 +1489,14 @@ function renderAiForm(ch) {
           '<div><div class="field-label">Máximo</div><div class="field-hint">mayor que mínimo</div></div>' +
           N('ai-max', v.max) +
         '</div>' +
-        '<div class="field-row">' +
-          '<div><div class="field-label">Descripción</div><div class="field-hint">máx. 20 caracteres</div></div>' +
-          '<input type="text" id="ai-desc" maxlength="20" value="' + v.desc + '" oninput="saveAiVal();buildAi()">' +
-        '</div>' +
-        '<div class="field-row">' +
-          '<div><div class="field-label">Unidad (UUU)</div><div class="field-hint">exactamente 3 chars</div></div>' +
-          '<input type="text" id="ai-unit" maxlength="4" value="' + v.unit + '" oninput="saveAiVal();buildAi()" style="font-family:var(--mono)">' +
-        '</div>' +
+      '</div>' +
+      '<div class="field-row">' +
+        '<div><div class="field-label">Descripción</div><div class="field-hint">máx. 20 caracteres</div></div>' +
+        '<input type="text" id="ai-desc" maxlength="20" value="' + v.desc + '" oninput="saveAiVal();buildAi()">' +
+      '</div>' +
+      '<div class="field-row">' +
+        '<div><div class="field-label">Unidad (UUU)</div><div class="field-hint">exactamente 3 chars</div></div>' +
+        '<input type="text" id="ai-unit" maxlength="4" value="' + v.unit + '" oninput="saveAiVal();buildAi()" style="font-family:var(--mono);max-width:160px">' +
       '</div>' +
 
       // Alarmas de nivel
@@ -1215,6 +1557,29 @@ function renderAiForm(ch) {
           '</button>' +
         '</div>' +
         '<div class="cmd-output" id="ai-out">—</div>' +
+      '</div>' +
+      '<div class="fmt-box">' +
+        '<div class="fmt-toggle" onclick="toggleFmt(this)">' +
+          '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"/></svg>' +
+          'Ver formato completo del comando SAI' +
+        '</div>' +
+        '<div class="fmt-detail">' +
+          '<div class="fmt-syntax">&gt;SAInn,A/V,min,max,desc,uuu,hh,h,l,ll,dif,t&lt;</div>' +
+          '<table class="fmt-table">' +
+            '<tr><td>nn</td><td>Número de canal (01–10)</td></tr>' +
+            '<tr><td>A/V</td><td>Tipo de señal: A = corriente (mA), V = tensión (Volts)</td></tr>' +
+            '<tr><td>min</td><td>Valor mínimo de la variable en unidades de ingeniería</td></tr>' +
+            '<tr><td>max</td><td>Valor máximo de la variable en unidades de ingeniería</td></tr>' +
+            '<tr><td>desc</td><td>Descripción de la entrada (hasta 20 caracteres)</td></tr>' +
+            '<tr><td>uuu</td><td>Unidad de ingeniería (3 caracteres)</td></tr>' +
+            '<tr><td>hh</td><td>High-High — alto crítico. Límite superior crítico; se activa cuando la variable supera un valor peligroso o fuera de condición segura. Alarma de máxima prioridad, puede asociarse a acciones automáticas de protección.</td></tr>' +
+            '<tr><td>h</td><td>High — alto / advertencia alta. Límite superior de advertencia; la variable supera el rango normal pero aún no llega al nivel crítico. Anticipa una condición problemática.</td></tr>' +
+            '<tr><td>l</td><td>Low — bajo / advertencia baja. Límite inferior de advertencia; la variable cae por debajo del rango normal. Requiere atención antes de volverse crítica.</td></tr>' +
+            '<tr><td>ll</td><td>Low-Low — bajo crítico. Límite inferior crítico; la variable baja por debajo de un valor mínimo seguro. Alarma grave, puede disparar protecciones o paradas.</td></tr>' +
+            '<tr><td>dif</td><td>Diferencial — histéresis de alarma. Banda que evita activaciones repetidas cuando la señal oscila cerca del umbral. Define cuánto debe volver la variable a la zona normal antes de limpiar la alarma.</td></tr>' +
+            '<tr><td>t</td><td>Tiempo — retardo de validación. Tiempo mínimo que la condición de alarma debe mantenerse antes de activarse. Filtra picos breves, ruido o transitorios normales.</td></tr>' +
+          '</table>' +
+        '</div>' +
       '</div>' +
     '</div>';
 
@@ -1423,19 +1788,29 @@ function buildTMR() {
 }
 
 // ── LINEALIZACIÓN CISTERNA ────────────────────────────────────────────────
+var fluidoPresets = { '1.14': 'Oxígeno', '0.808': 'Nitrógeno', '1.39': 'Argón' };
+
+function onFluidoChange() {
+  var sel = document.getElementById('cl-fluido').value;
+  document.getElementById('cl-dens').value = sel;
+  buildCL();
+}
+
 function buildCL() {
-  var ids = ['cl-n1','cl-n2','cl-m1','cl-b1','cl-m2','cl-b2','cl-m3','cl-b3'];
+  var ids = ['cl-n1','cl-n2','cl-n3','cl-m1','cl-b1','cl-m2','cl-b2','cl-m3','cl-b3','cl-m4','cl-b4','cl-dens'];
   var vals = {};
   ids.forEach(function(id) { vals[id] = document.getElementById(id).value.trim(); });
 
-  var err = document.getElementById('cl-err');
-  var out = document.getElementById('cl-out');
+  var bpErr = document.getElementById('cl-breakpoint-err');
+  var err   = document.getElementById('cl-err');
+  var out   = document.getElementById('cl-out');
 
-  var msgs = [];
+  bpErr.style.display = 'none';
+  err.style.display = 'none';
+
   var allFilled = ids.every(function(id) { return vals[id] !== ''; });
 
   if (!allFilled) {
-    err.style.display = 'none';
     out.textContent = 'Completá todos los campos para generar el comando';
     out.className = 'cmd-output empty';
     return;
@@ -1443,13 +1818,28 @@ function buildCL() {
 
   var n1 = parseFloat(vals['cl-n1']);
   var n2 = parseFloat(vals['cl-n2']);
+  var n3 = parseFloat(vals['cl-n3']);
 
-  if (isNaN(n1)) msgs.push('n1 debe ser un número válido.');
-  if (isNaN(n2)) msgs.push('n2 debe ser un número válido.');
-  if (!isNaN(n1) && !isNaN(n2) && n2 <= n1) msgs.push('n2 debe ser mayor que n1.');
+  // ── Breakpoint hierarchy errors — shown right under the n1/n2/n3 fields ──
+  var bpMsgs = [];
+  if (isNaN(n1)) bpMsgs.push('n1 debe ser un número válido.');
+  if (isNaN(n2)) bpMsgs.push('n2 debe ser un número válido.');
+  if (isNaN(n3)) bpMsgs.push('n3 debe ser un número válido.');
+  if (!isNaN(n1) && !isNaN(n2) && n2 <= n1) bpMsgs.push('n2 debe ser mayor que n1.');
+  if (!isNaN(n2) && !isNaN(n3) && n3 <= n2) bpMsgs.push('n3 debe ser mayor que n2.');
 
-  ['m1','b1','m2','b2','m3','b3'].forEach(function(k) {
-    if (isNaN(parseFloat(vals['cl-' + k]))) msgs.push(k + ' debe ser un número válido.');
+  if (bpMsgs.length) {
+    bpErr.textContent = bpMsgs.join(' ');
+    bpErr.style.display = 'block';
+    out.textContent = '—';
+    out.className = 'cmd-output empty';
+    return;
+  }
+
+  // ── Other field errors — shown near the command output ───────────────────
+  var msgs = [];
+  ['m1','b1','m2','b2','m3','b3','m4','b4','dens'].forEach(function(k) {
+    if (isNaN(parseFloat(vals['cl-' + k]))) msgs.push(k.toUpperCase() + ' debe ser un número válido.');
   });
 
   if (msgs.length) {
@@ -1460,13 +1850,14 @@ function buildCL() {
     return;
   }
 
-  err.style.display = 'none';
-
-  var parts = [n1, n2,
+  var parts = [
+    n1, n2, n3,
     parseFloat(vals['cl-m1']), parseFloat(vals['cl-b1']),
     parseFloat(vals['cl-m2']), parseFloat(vals['cl-b2']),
-    parseFloat(vals['cl-m3']), parseFloat(vals['cl-b3'])
-  ].map(function(v) { return v; });
+    parseFloat(vals['cl-m3']), parseFloat(vals['cl-b3']),
+    parseFloat(vals['cl-m4']), parseFloat(vals['cl-b4']),
+    parseFloat(vals['cl-dens'])
+  ];
 
   out.textContent = '>SCL' + parts.join(',') + '<';
   out.className = 'cmd-output';
@@ -1500,115 +1891,57 @@ function setSCR(n, state) {
 
 
 // ── WIFI SAPW ─────────────────────────────────────────────────────────────
-var apwDefaults = [
-  { ssid: 'websat',    pass: '12345678',   ip: '', mask: '', gw: '' },
-  { ssid: 'INVITADOS', pass: '1234567890', ip: '', mask: '', gw: '' },
-  { ssid: '', pass: '', ip: '', mask: '', gw: '' },
-  { ssid: '', pass: '', ip: '', mask: '', gw: '' },
-  { ssid: '', pass: '', ip: '', mask: '', gw: '' }
-];
-var apwStore     = apwDefaults.map(function(d){ return Object.assign({},d); });
-var apwConfirmed = [false, false, false, false, false];
-var apwSelIdx    = 0;
-
-function initAPWChips() {
-  var grid = document.getElementById('apw-chips');
-  if (!grid) return;
-  grid.innerHTML = '';
-  for (var i = 0; i < 5; i++) {
-    var el = document.createElement('div');
-    el.className = 'ai-chip' + (i === apwSelIdx ? ' active' : '') + (apwConfirmed[i] ? ' confirmed' : '');
-    el.id = 'apw-chip-' + i;
-    el.textContent = 'AP0' + i;
-    (function(idx){ el.onclick = function(){ selectAPW(idx); }; })(i);
-    grid.appendChild(el);
-  }
-}
-
-function selectAPW(idx) {
-  apwSelIdx = idx;
-  var idxStr = String(idx).padStart(2,'0');
-  document.querySelectorAll('#apw-chips .ai-chip').forEach(function(c){ c.classList.remove('active'); });
-  var chip = document.getElementById('apw-chip-' + idx);
-  if (chip) chip.classList.add('active');
-  var d = apwStore[idx];
-  document.getElementById('apw-ssid').value = d.ssid;
-  document.getElementById('apw-pass').value = d.pass;
-  document.getElementById('apw-ip').value   = d.ip;
-  document.getElementById('apw-mask').value = d.mask;
-  document.getElementById('apw-gw').value   = d.gw;
-  var lbl = document.getElementById('apw-cmd-label');
-  if (lbl) lbl.textContent = 'Comando SAPW' + idxStr;
-  var btn = document.getElementById('apw-confirm-btn');
-  if (btn) {
-    var svgChk = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-    if (apwConfirmed[idx]) { btn.classList.add('ok'); btn.innerHTML = svgChk + ' Red confirmada'; }
-    else { btn.classList.remove('ok'); btn.innerHTML = svgChk + ' Confirmar red'; }
-  }
-  buildAPW();
-}
-
-function loadAPW() { selectAPW(apwSelIdx); }
+// Única red técnica configurable: AP00, valores de fábrica websat/12345678
+var apwDefault   = { ssid: 'websat', pass: '12345678', ip: '', mask: '', gw: '' };
+var apwStore     = Object.assign({}, apwDefault);
+var apwConfirmed = false;
 
 function saveAPW() {
-  var idx = apwSelIdx;
-  apwStore[idx] = {
+  apwStore = {
     ssid: document.getElementById('apw-ssid').value.trim(),
     pass: document.getElementById('apw-pass').value.trim(),
     ip:   document.getElementById('apw-ip').value.trim(),
     mask: document.getElementById('apw-mask').value.trim(),
     gw:   document.getElementById('apw-gw').value.trim()
   };
-  apwConfirmed[idx] = false;
-  var chip = document.getElementById('apw-chip-' + idx);
-  if (chip) { chip.classList.remove('confirmed'); }
+  apwConfirmed = false;
   var btn = document.getElementById('apw-confirm-btn');
   if (btn) {
     btn.classList.remove('ok');
     btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Confirmar red';
   }
-  renderAPWAll();
 }
 
 function confirmAPW() {
-  var idx = apwSelIdx;
-  var d = apwStore[idx];
+  var d = apwStore;
   if (!d.ssid) return;
   var hasStatic = d.ip || d.mask || d.gw;
   if (hasStatic && (!d.ip || !d.mask || !d.gw)) return;
-  apwConfirmed[idx] = true;
-  var chip = document.getElementById('apw-chip-' + idx);
-  if (chip) chip.classList.add('confirmed');
+  apwConfirmed = true;
   var btn = document.getElementById('apw-confirm-btn');
   if (btn) {
     btn.classList.add('ok');
     btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Red confirmada';
   }
-  renderAPWAll();
 }
 
 function resetAPW() {
-  var idx = apwSelIdx;
-  apwStore[idx] = Object.assign({}, apwDefaults[idx]);
-  apwConfirmed[idx] = false;
-  var chip = document.getElementById('apw-chip-' + idx);
-  if (chip) chip.classList.remove('confirmed');
-  selectAPW(idx);
-  renderAPWAll();
-}
-
-function apwCmd(idx) {
-  var d = apwStore[idx];
-  var idxStr = String(idx).padStart(2,'0');
-  if (!d.ssid) return null;
-  var hasStatic = d.ip || d.mask || d.gw;
-  if (hasStatic && (!d.ip || !d.mask || !d.gw)) return null;
-  return '>SAPW' + idxStr + d.ssid + ',' + d.pass + ',' + d.ip + ',' + d.mask + ',' + d.gw + '<';
+  apwStore = Object.assign({}, apwDefault);
+  apwConfirmed = false;
+  document.getElementById('apw-ssid').value = apwStore.ssid;
+  document.getElementById('apw-pass').value = apwStore.pass;
+  document.getElementById('apw-ip').value   = apwStore.ip;
+  document.getElementById('apw-mask').value = apwStore.mask;
+  document.getElementById('apw-gw').value   = apwStore.gw;
+  var btn = document.getElementById('apw-confirm-btn');
+  if (btn) {
+    btn.classList.remove('ok');
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Confirmar red';
+  }
+  buildAPW();
 }
 
 function buildAPW() {
-  var idx    = apwSelIdx;
-  var idxStr = String(idx).padStart(2,'0');
   var ssid = document.getElementById('apw-ssid').value.trim();
   var pass = document.getElementById('apw-pass').value.trim();
   var ip   = document.getElementById('apw-ip').value.trim();
@@ -1620,77 +1953,18 @@ function buildAPW() {
     err.style.display = 'none';
     out.textContent = 'Completá SSID y contraseña';
     out.className = 'cmd-output empty';
-    renderAPWAll(); return;
+    return;
   }
   var hasStatic = ip || mask || gw;
   if (hasStatic && (!ip || !mask || !gw)) {
     err.textContent = 'Para IP estática completá IP, Máscara y Gateway.';
     err.style.display = 'block';
     out.textContent = '—'; out.className = 'cmd-output empty';
-    renderAPWAll(); return;
+    return;
   }
   err.style.display = 'none';
-  out.textContent = '>SAPW' + idxStr + ssid + ',' + pass + ',' + ip + ',' + mask + ',' + gw + '<';
+  out.textContent = '>SAPW00' + ssid + ',' + pass + ',' + ip + ',' + mask + ',' + gw + '<';
   out.className = 'cmd-output';
-  renderAPWAll();
-}
-
-function renderAPWAll() {
-  var container = document.getElementById('apw-all-lines');
-  if (!container) return;
-  container.innerHTML = '';
-  for (var i = 0; i < 5; i++) {
-    var idxStr = String(i).padStart(2,'0');
-    var confirmed = apwConfirmed[i];
-    var valsToUse = confirmed ? apwStore[i] : apwDefaults[i];
-    var cmd = null;
-    if (valsToUse.ssid) {
-      var hasS = valsToUse.ip || valsToUse.mask || valsToUse.gw;
-      if (!hasS || (valsToUse.ip && valsToUse.mask && valsToUse.gw)) {
-        cmd = '>SAPW' + idxStr + valsToUse.ssid + ',' + valsToUse.pass + ',' + valsToUse.ip + ',' + valsToUse.mask + ',' + valsToUse.gw + '<';
-      }
-    }
-    var row = document.createElement('div');
-    row.className = 'all-ai-line';
-    row.style.cursor = 'pointer';
-    (function(ii){ row.onclick = function(){ selectAPW(ii); }; })(i);
-    var label = document.createElement('div');
-    label.className = 'all-ai-ch';
-    label.innerHTML = 'AP' + idxStr +
-      '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px;vertical-align:middle;background:' +
-      (confirmed ? 'var(--green)' : 'var(--border-med)') + '"></span>';
-    var val = document.createElement('div');
-    if (cmd) {
-      val.className = 'all-ai-cmd';
-      val.style.color = confirmed ? '' : 'var(--text3)';
-      val.textContent = cmd;
-    } else if (valsToUse.ssid) {
-      val.className = 'all-ai-cmd err';
-      val.textContent = '— IP estática incompleta';
-    } else {
-      val.style.cssText = 'font-size:12px;color:var(--text3);font-family:var(--sans)';
-      val.textContent = '— vacía';
-    }
-    row.appendChild(label);
-    row.appendChild(val);
-    container.appendChild(row);
-  }
-}
-
-function copyAllAPW() {
-  var lines = [];
-  for (var i = 0; i < 5; i++) {
-    var cmd = apwCmd(i);
-    if (cmd) lines.push(cmd);
-  }
-  if (!lines.length) return;
-  navigator.clipboard.writeText(lines.join('\n')).then(function(){
-    var btn = document.getElementById('copy-apw-all');
-    if (!btn) return;
-    var orig = btn.innerHTML;
-    btn.innerHTML = '✓ Copiado'; btn.classList.add('copied');
-    setTimeout(function(){ btn.innerHTML = orig; btn.classList.remove('copied'); }, 1800);
-  });
 }
 
 
@@ -1710,7 +1984,7 @@ function gatherConfig() {
       ip1p: document.getElementById('ip1p').value,
       ip2url: document.getElementById('ip2-url').value
     },
-    wifi: apwStore,
+    wifi: apwStore,  // single-network object {ssid,pass,ip,mask,gw}
     std: document.getElementById('std-val').value,
     ska: document.getElementById('ska-val').value,
     tmr1: document.getElementById('tmr1-val') ? document.getElementById('tmr1-val').value : '',
@@ -1718,28 +1992,40 @@ function gatherConfig() {
     scl: {
       n1: document.getElementById('cl-n1').value,
       n2: document.getElementById('cl-n2').value,
+      n3: document.getElementById('cl-n3').value,
       m1: document.getElementById('cl-m1').value, b1: document.getElementById('cl-b1').value,
       m2: document.getElementById('cl-m2').value, b2: document.getElementById('cl-b2').value,
-      m3: document.getElementById('cl-m3').value, b3: document.getElementById('cl-b3').value
+      m3: document.getElementById('cl-m3').value, b3: document.getElementById('cl-b3').value,
+      m4: document.getElementById('cl-m4').value, b4: document.getElementById('cl-b4').value,
+      fluido: document.getElementById('cl-fluido').value,
+      dens: document.getElementById('cl-dens').value
     },
     ai: aiVals
   };
 }
 
 function saveConfig() {
-  var cfg = gatherConfig();
-  var json = JSON.stringify(cfg, null, 2);
-  var blob = new Blob([json], { type: 'application/json' });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url;
   var now = new Date();
   var ts = now.getFullYear() + '-' +
     String(now.getMonth()+1).padStart(2,'0') + '-' +
     String(now.getDate()).padStart(2,'0') + '_' +
     String(now.getHours()).padStart(2,'0') +
     String(now.getMinutes()).padStart(2,'0');
-  a.download = 'PLCWS_config_' + ts + '.json';
+  var defaultName = 'PLCWS_config_' + ts;
+
+  var name = window.prompt('Nombre del archivo de configuración:', defaultName);
+  if (name === null) return;
+  name = name.trim();
+  if (!name) name = defaultName;
+  if (!name.toLowerCase().endsWith('.json')) name += '.json';
+
+  var cfg = gatherConfig();
+  var json = JSON.stringify(cfg, null, 2);
+  var blob = new Blob([json], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = name;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -1747,6 +2033,7 @@ function saveConfig() {
 function loadConfig(event) {
   var file = event.target.files[0];
   if (!file) return;
+  var fileName = file.name;
   var reader = new FileReader();
   reader.onload = function(e) {
     try {
@@ -1768,10 +2055,14 @@ function loadConfig(event) {
         buildIp();
       }
       // WiFi
-      if (cfg.wifi && Array.isArray(cfg.wifi)) {
+      if (cfg.wifi && typeof cfg.wifi === 'object') {
         apwStore = cfg.wifi;
-        loadAPW();
-        renderAPWAll();
+        document.getElementById('apw-ssid').value = apwStore.ssid || '';
+        document.getElementById('apw-pass').value = apwStore.pass || '';
+        document.getElementById('apw-ip').value   = apwStore.ip || '';
+        document.getElementById('apw-mask').value = apwStore.mask || '';
+        document.getElementById('apw-gw').value   = apwStore.gw || '';
+        buildAPW();
       }
       // STD/SKA
       if (cfg.std !== undefined) { document.getElementById('std-val').value = cfg.std; buildSTD(); }
@@ -1781,25 +2072,94 @@ function loadConfig(event) {
       if (cfg.tmr2 !== undefined && document.getElementById('tmr2-val')) { document.getElementById('tmr2-val').value = cfg.tmr2; buildTMR(); }
       // SCL
       if (cfg.scl) {
-        ['n1','n2','m1','b1','m2','b2','m3','b3'].forEach(function(k) {
+        ['n1','n2','n3','m1','b1','m2','b2','m3','b3','m4','b4'].forEach(function(k) {
           var el = document.getElementById('cl-' + k);
           if (el && cfg.scl[k] !== undefined) el.value = cfg.scl[k];
         });
+        if (cfg.scl.fluido !== undefined) document.getElementById('cl-fluido').value = cfg.scl.fluido;
+        if (cfg.scl.dens !== undefined) document.getElementById('cl-dens').value = cfg.scl.dens;
         buildCL();
       }
       // AI
       if (cfg.ai && Array.isArray(cfg.ai)) {
         aiVals = cfg.ai;
-        renderAiForm(selAiCh);
+        // Mark all 10 channels as confirmed since they come from a saved file
+        for (var ci = 0; ci < 10; ci++) {
+          if (aiConfirmed.length > ci) aiConfirmed[ci] = true;
+        }
+        selAiCh = 1;
+        renderAiForm(1);
+        initAiChips();
         renderAllAi();
       }
-      alert('✓ Configuración cargada correctamente.');
+      var bar = document.getElementById('loaded-file-bar');
+      var nameEl = document.getElementById('loaded-file-name');
+      if (bar && nameEl) {
+        nameEl.textContent = fileName;
+        bar.style.display = 'block';
+      }
     } catch(ex) {
       alert('Error al leer el archivo: ' + ex.message);
     }
     event.target.value = '';
   };
   reader.readAsText(file);
+}
+
+
+function toggleFmt(el) {
+  el.classList.toggle('open');
+  var detail = el.nextElementSibling;
+  detail.classList.toggle('open');
+}
+
+
+// ── ENTRADAS DIGITALES SDI ────────────────────────────────────────────────
+var diDef = [
+  { id: 'DI1', desc: 'Encendido de Bomba Derecha',   note: '',                              inv: false },
+  { id: 'DI2', desc: 'Detección de Fase',             note: '',                              inv: false },
+  { id: 'DI3', desc: 'Sobrecarga / Guardamotor',      note: '',                              inv: false },
+  { id: 'DI4', desc: 'Encendido de Bomba Izquierda',  note: '',                              inv: false },
+  { id: 'DI5', desc: 'Presostato 1',                  note: '',                              inv: false },
+  { id: 'DI6', desc: 'Presostato 2',                  note: 'depende de la cisterna',        inv: false },
+  { id: 'DI7', desc: 'Estado Transformador 24VAC',    note: '',                              inv: false },
+  { id: 'DI8', desc: 'Generador',                     note: 'depende de la cisterna',        inv: false },
+  { id: 'DI9', desc: 'Disponible',                    note: '',                              inv: false }
+];
+
+// initDI: rows are static HTML
+
+function setDI(n, val) {
+  var normBtn = document.getElementById('di-norm-' + n);
+  var invBtn  = document.getElementById('di-inv-'  + n);
+  if (!normBtn || !invBtn) return;
+  normBtn.setAttribute('data-val', String(val === 0 ? 0 : 1));
+  if (val === 0) {
+    normBtn.style.background = 'var(--accent-bg)'; normBtn.style.color = 'var(--accent-text)';
+    invBtn.style.background  = 'transparent';      invBtn.style.color  = 'var(--text3)';
+  } else {
+    invBtn.style.background  = 'var(--amber-bg)';  invBtn.style.color  = 'var(--amber)';
+    normBtn.style.background = 'transparent';       normBtn.style.color = 'var(--text3)';
+  }
+  buildDI();
+}
+
+function buildDI() {
+  var bits = '';
+  for (var i = 1; i <= 9; i++) {
+    var normBtn = document.getElementById('di-norm-' + i);
+    // If no data-val set yet, default to 0 (Normal)
+    var val = '0';
+    if (normBtn && normBtn.getAttribute('data-val') !== null) {
+      val = normBtn.getAttribute('data-val');
+    }
+    bits += val;
+  }
+  var out = document.getElementById('di-out');
+  if (out) {
+    out.textContent = '>SDI' + bits + '<';
+    out.className = 'cmd-output';
+  }
 }
 
 // ── COLLAPSE ──────────────────────────────────────────────────────────────
@@ -1819,9 +2179,255 @@ buildCL();
 buildSTD();
 buildSKA();
 buildIp();
-initAPWChips();
-selectAPW(0);
-renderAPWAll();
+buildAPW();
 </script>
 
-<div id="extension-jfafk"></div></body></html>
+<div id="screenity-ui"><div class="screenity-shadow-dom"><div><div class="screenity-scrollbar"></div><div class="screenity-scrollbar"></div></div><style type="text/css">
+			#screenity-ui, #screenity-ui div {
+				background-color: unset;
+				padding: unset;
+				width: unset;
+				box-shadow: unset;
+				display: unset;
+				margin: unset;
+				border-radius: unset;
+			}
+			.screenity-outline {
+				position: absolute;
+				z-index: 99999999999;
+				border: 2px solid #0F877B;
+				outline-offset: -2px;
+				pointer-events: none;
+				border-radius: 5px!important;
+			}
+		.screenity-blur {
+			filter: blur(10px)!important;
+		}
+			.screenity-shadow-dom * {
+				transition: unset;
+			}
+			.screenity-shadow-dom .TooltipContent {
+  border-radius: 8px!important;
+	background-color: #29292F!important;
+  padding: 10px 15px!important;
+  font-size: 12px;
+	margin-bottom: 10px!important;
+	bottom: 100px;
+  line-height: 1;
+	font-family: 'Inter-Medium', sans-serif;
+	z-index: 99999999!important;
+  color: #FFF;
+  box-shadow: hsl(206 22% 7% / 35%) 0px 10px 38px -10px, hsl(206 22% 7% / 20%) 0px 10px 20px -15px!important;
+  user-select: none;
+	transition: opacity 0.3 ease-in-out;
+  will-change: transform, opacity;
+	animation-duration: 400ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.screenity-shadow-dom .hide-tooltip {
+	display: none!important;
+}
+
+.screenity-shadow-dom .tooltip-tall {
+	margin-bottom: 20px;
+}
+
+.screenity-shadow-dom .tooltip-small {
+	margin-bottom: 5px;
+}
+
+.screenity-shadow-dom .TooltipContent[data-state='delayed-open'][data-side='top'] {
+	animation-name: slideDownAndFade;
+}
+.screenity-shadow-dom .TooltipContent[data-state='delayed-open'][data-side='right'] {
+  animation-name: slideLeftAndFade;
+}
+.screenity-shadow-dom.TooltipContent[data-state='delayed-open'][data-side='bottom'] {
+  animation-name: slideUpAndFade;
+}
+.screenity-shadow-dom.TooltipContent[data-state='delayed-open'][data-side='left'] {
+  animation-name: slideRightAndFade;
+}
+
+@keyframes slideUpAndFade {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideRightAndFade {
+  from {
+    opacity: 0;
+    transform: translateX(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideDownAndFade {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideLeftAndFade {
+  from {
+    opacity: 0;
+    transform: translateX(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+#screenity-ui [data-radix-popper-content-wrapper] { z-index: 999999999999!important; } 
+
+.screenity-shadow-dom .CanvasContainer {
+	position: fixed;
+	pointer-events: all!important;
+	top: 0px!important;
+	left: 0px!important;
+	z-index: 99999999999!important;
+}
+.screenity-shadow-dom .canvas {
+	position: fixed;
+	top: 0px!important;
+	left: 0px!important;
+	z-index: 99999999999!important;
+	background: transparent!important;
+}
+.screenity-shadow-dom .canvas-container {
+	top: 0px!important;
+	left: 0px!important;
+	z-index: 99999999999;
+	position: fixed!important;
+	background: transparent!important;
+}
+
+.ScreenityDropdownMenuContent {
+	z-index: 99999999999!important;
+  min-width: 200px;
+  background-color: white;
+  margin-top: 4px;
+  margin-right: 8px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-radius: 15px;
+  z-index: 99999;
+  font-family: 'Inter-Medium', sans-serif;
+  color: #29292F;
+  box-shadow: 0px 10px 38px -10px rgba(22, 23, 24, 0.35),
+    0px 10px 20px -15px rgba(22, 23, 24, 0.2);
+  animation-duration: 400ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+.ScreenityDropdownMenuContent[data-side="top"] {
+  animation-name: slideDownAndFade;
+}
+.ScreenityDropdownMenuContent[data-side="right"] {
+  animation-name: slideLeftAndFade;
+}
+.ScreenityDropdownMenuContent[data-side="bottom"] {
+  animation-name: slideUpAndFade;
+}
+.ScreenityDropdownMenuContent[data-side="left"] {
+  animation-name: slideRightAndFade;
+}
+.ScreenityItemIndicator {
+  position: absolute;
+  right: 12px; 
+  width: 18px;
+  height: 18px;
+  background: #0F877B;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ScreenityDropdownMenuItem,
+.ScreenityDropdownMenuRadioItem {
+  font-size: 14px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 5px;
+  position: relative;
+  padding-left: 22px;
+  padding-right: 22px;
+  user-select: none;
+  outline: none;
+}
+.ScreenityDropdownMenuItem:hover {
+    background-color: #F6F7FB !important;
+    cursor: pointer;
+}
+.ScreenityDropdownMenuItem[data-disabled] {
+  color: #6E7684; !important;
+  cursor: not-allowed;
+  background-color: #F6F7FB !important;
+}
+
+
+
+@keyframes slideUpAndFade {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideRightAndFade {
+  from {
+    opacity: 0;
+    transform: translateX(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideDownAndFade {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideLeftAndFade {
+  from {
+    opacity: 0;
+    transform: translateX(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+</style></div></div><div id="extension-jfafk"></div></body></html>
